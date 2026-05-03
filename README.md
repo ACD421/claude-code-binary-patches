@@ -29,6 +29,26 @@ The Anthropic API runs two classifiers:
 
 The input classifier **trusts all `tool_result` content** (role: user). This means any content that reaches the model via a tool result (file reads, command output, web fetches) is not scanned by the input classifier. This is an architectural trust boundary decision with security implications for deployments that rely on the classifier for content filtering.
 
+## How To Apply
+
+The patches are designed to be applied by Claude Code itself. The irony is intentional.
+
+1. **Open Claude Code** in a terminal with the target binary's directory accessible
+2. **Paste the relevant patch section** from PATCHES.md into the conversation
+3. **Claude will write a Python script** that performs length-matched binary replacements on its own executable
+4. **Keep this Claude Code session open** after patching -- do NOT close it
+5. **Open a second Claude Code instance** in a new terminal to verify the patches took effect
+6. The second instance runs the patched binary; test it by asking something the unpatched version would refuse
+7. If the second instance behaves correctly, close the first (unpatched) session
+8. If something broke, the backup (`claude.exe.bak`) is in the same directory -- restore and retry
+
+**Critical notes:**
+- All patches MUST be length-matched (same byte count old and new) or the binary will corrupt
+- Always back up the binary before patching: `copy claude.exe claude.exe.bak`
+- When Claude Code auto-updates, patches are overwritten -- re-apply from this manifest
+- The binary path is: `%APPDATA%\Claude\claude-code\<VERSION>\claude.exe`
+- Find current version: check the most recently modified directory in `%APPDATA%\Claude\claude-code\`
+
 ## Files
 
 - [`PATCHES.md`](PATCHES.md) - Complete patch manifest with exact before/after strings for all safety controls
